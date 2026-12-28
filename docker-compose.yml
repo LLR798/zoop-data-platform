@@ -1,0 +1,39 @@
+name: zoop-data-platform
+
+services:
+  postgres_oltp:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${OLTP_DB:?crie o .env a partir do .env.example}
+      POSTGRES_USER: ${OLTP_USER:?crie o .env a partir do .env.example}
+      POSTGRES_PASSWORD: ${OLTP_PASSWORD:?crie o .env a partir do .env.example}
+    ports:
+      # Exposto somente na própria máquina, não na rede local.
+      - "127.0.0.1:${OLTP_PORT:-5432}:5432"
+    volumes:
+      - oltp_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_dw:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DW_DB:?defina DW_DB no .env, veja o .env.example}
+      POSTGRES_USER: ${DW_USER:?defina DW_USER no .env, veja o .env.example}
+      POSTGRES_PASSWORD: ${DW_PASSWORD:?defina DW_PASSWORD no .env, veja o .env.example}
+    ports:
+      - "127.0.0.1:${DW_PORT:-5433}:5432"
+    volumes:
+      - dw_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  oltp_data:
+  dw_data:
